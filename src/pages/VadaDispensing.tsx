@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
-import { Play, Square, RotateCcw, AlertOctagon, Thermometer, Activity, Terminal } from 'lucide-react';
+import { Play, Square, RotateCcw, AlertOctagon, Activity, Terminal } from 'lucide-react';
 
-const API_BASE_URL = 'http://192.168.29.7:1880';
+const API_BASE_URL = 'http://192.168.29.20:1880';
 
 export default function VadaDispensing() {
   const [dispenseCount, setDispenseCount] = useState<number>(1);
@@ -23,7 +23,16 @@ export default function VadaDispensing() {
 
   const addConsole = (message: string, type: 'info' | 'success' | 'error' | 'request' | 'response' = 'info') => {
     const timestamp = new Date().toISOString();
-    const prefix = type === 'success' ? '✓' : type === 'error' ? '✗' : type === 'request' ? '→' : type === 'response' ? '←' : 'ℹ️';
+    const prefix =
+      type === 'success'
+        ? '✓'
+        : type === 'error'
+        ? '✗'
+        : type === 'request'
+        ? '→'
+        : type === 'response'
+        ? '←'
+        : 'ℹ️';
     setConsoleLogs((prev) => [...prev, `[${timestamp}] ${prefix} ${message}`]);
   };
 
@@ -104,7 +113,7 @@ export default function VadaDispensing() {
   };
 
   const handleDispense = async () => {
-    if (dispenseCount <= 0 || systemStatus !== 'Ready' || isDispensing) return;
+    if (dispenseCount <= 0 || isDispensing) return;
 
     try {
       setIsDispensing(true);
@@ -134,7 +143,11 @@ export default function VadaDispensing() {
     }
   };
 
-  const canDispense = systemStatus === 'Ready' && parseInt(oilTemp) >= 200;
+  // ✅ ORIGINAL LOGIC (TEMP + READY)
+  // const canDispense = systemStatus === 'Ready' && parseInt(oilTemp) >= 200;
+
+  // ✅ NEW LOGIC — ALWAYS ENABLE DISPENSE BUTTON
+  const canDispense = true;
 
   return (
     <div className="h-full flex flex-col">
@@ -221,9 +234,7 @@ export default function VadaDispensing() {
             <div className="grid grid-cols-2 gap-8">
               <div className="space-y-6">
                 <div>
-                  <label className="block text-cyan-300 text-base font-semibold mb-2">
-                    Dispense Count
-                  </label>
+                  <label className="block text-cyan-300 text-base font-semibold mb-2">Dispense Count</label>
                   <input
                     type="number"
                     min="1"
@@ -242,33 +253,22 @@ export default function VadaDispensing() {
                         <div className="absolute inset-0 flex items-center justify-center">
                           <div className="relative">
                             <div className="text-7xl">🍲</div>
-                            <div
-                              className="absolute top-0 right-0 text-4xl animate-stir"
-                              style={{ transformOrigin: 'bottom center' }}
-                            >
+                            <div className="absolute top-0 right-0 text-4xl animate-stir" style={{ transformOrigin: 'bottom center' }}>
                               🥄
                             </div>
                           </div>
                         </div>
                         <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 flex gap-2">
                           <div className="text-2xl animate-float opacity-70">💨</div>
-                          <div
-                            className="text-2xl animate-float opacity-60"
-                            style={{ animationDelay: '0.3s' }}
-                          >
+                          <div className="text-2xl animate-float opacity-60" style={{ animationDelay: '0.3s' }}>
                             💨
                           </div>
-                          <div
-                            className="text-2xl animate-float opacity-50"
-                            style={{ animationDelay: '0.6s' }}
-                          >
+                          <div className="text-2xl animate-float opacity-50" style={{ animationDelay: '0.6s' }}>
                             💨
                           </div>
                         </div>
                       </div>
-                      <p className="text-center text-cyan-400 font-bold text-sm mt-2 animate-pulse">
-                        Cooking Vada...
-                      </p>
+                      <p className="text-center text-cyan-400 font-bold text-sm mt-2 animate-pulse">Cooking Vada...</p>
                     </div>
                   </div>
                 )}
@@ -277,12 +277,12 @@ export default function VadaDispensing() {
               <div className="flex flex-col gap-4">
                 <button
                   onClick={handleDispense}
-                  disabled={!canDispense || isDispensing}
+                  disabled={isDispensing}
                   className={`relative group w-24 h-24 rounded-full font-bold text-sm shadow-2xl transform transition-all duration-200 ${
-                    canDispense && !isDispensing
+                    !isDispensing
                       ? 'bg-gradient-to-br from-green-400 to-emerald-600 hover:from-green-500 hover:to-emerald-700 hover:scale-105 active:scale-95 text-white shadow-green-500/50'
                       : 'bg-slate-700 text-slate-500 cursor-not-allowed'
-                  } border-2 ${canDispense && !isDispensing ? 'border-green-400' : 'border-slate-600'}`}
+                  } border-2 ${!isDispensing ? 'border-green-400' : 'border-slate-600'}`}
                 >
                   <div className="flex flex-col items-center justify-center">
                     <Play className="w-8 h-8 mb-1" fill="currentColor" />
